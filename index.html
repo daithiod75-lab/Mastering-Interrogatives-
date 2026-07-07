@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>疑問詞クエスト！ Wh-Question Quest</title>
+    <!-- Tailwind CSS for modern responsive designs -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', 'Inter', sans-serif;
+            background-color: #fefcf0;
+        }
+        .bubble-btn {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .bubble-btn:active {
+            transform: scale(0.95);
+        }
+        .card-perspective {
+            perspective: 1000px;
+        }
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-yellow-200">
+
+    <!-- Navigation Header -->
+    <header class="bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 shadow-lg text-white sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+            <button onclick="changeScreen('home')" class="flex items-center space-x-2 text-left focus:outline-none">
+                <span class="text-3xl">✨</span>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black tracking-wide font-sans text-white drop-shadow-md">疑問詞クエスト！</h1>
+                    <p class="text-xs font-semibold tracking-wider text-amber-100 uppercase">Wh-Question Quest</p>
+                </div>
+            </button>
+            
+            <div class="flex items-center space-x-2 md:space-x-4">
+                <!-- Global Language Toggle Switch -->
+                <div class="bg-black/20 p-1 rounded-full flex items-center shadow-inner">
+                    <button id="lang-ja" onclick="setLanguage('ja')" class="px-3 py-1 rounded-full text-xs font-bold transition-all duration-300 bg-white text-orange-600 shadow-sm">日本語</button>
+                    <button id="lang-en" onclick="setLanguage('en')" class="px-3 py-1 rounded-full text-xs font-bold transition-all duration-300 text-white hover:text-orange-200">English</button>
+                </div>
+                
+                <!-- Score Counter -->
+                <div class="bg-white/20 px-3 py-1.5 rounded-full flex items-center space-x-1.5 text-xs font-bold shadow-md">
+                    <span>👑 Score:</span>
+                    <span id="header-score" class="text-yellow-200 text-sm">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 flex flex-col">
+        
+        <!-- Mascot Helper / Notifications Widget (Bilingual) -->
+        <div id="mascot-widget" class="bg-white rounded-2xl p-4 shadow-md border-2 border-orange-100 flex items-start space-x-4 mb-6 transition-all duration-300">
+            <div class="relative flex-shrink-0">
+                <!-- Mascot SVG (Cute bunny with glasses) -->
+                <div class="w-16 h-16 bg-gradient-to-tr from-pink-300 to-yellow-300 rounded-2xl flex items-center justify-center shadow-md border-2 border-white animate-bounce-slow">
+                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="absolute -top-1 -right-1 bg-yellow-400 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black animate-pulse">Q-Pea</div>
+            </div>
+            <div class="flex-grow">
+                <div class="bg-yellow-50 rounded-xl p-3 border border-yellow-200/50">
+                    <p id="mascot-text-ja" class="text-sm font-semibold text-gray-700 leading-relaxed">ハロー！英語の「いつ？どこで？だれが？」を動画やクイズで楽しくマスターしよう！📺✨</p>
+                    <p id="mascot-text-en" class="text-xs text-gray-500 mt-1 leading-normal italic">Hello! Let's master interrogatives ("when", "where", "who") using videos and games! 📺✨</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex border-b border-gray-200 mb-6 space-x-2">
+            <button id="tab-home" onclick="changeScreen('home')" class="py-2.5 px-4 font-bold text-sm text-orange-500 border-b-2 border-orange-500 rounded-t-xl transition-all duration-300">
+                🏠 ホーム (Home)
+            </button>
+            <button id="tab-videos" onclick="changeScreen('videos')" class="py-2.5 px-4 font-bold text-sm text-gray-500 hover:text-orange-500 rounded-t-xl transition-all duration-300 flex items-center space-x-1.5">
+                <span>🎬 動画で学ぶ</span>
+                <span class="bg-rose-100 text-rose-600 text-[10px] px-1.5 py-0.5 rounded font-black">NEW</span>
+            </button>
+        </div>
+
+        <!-- SCREEN: HOME / DASHBOARD -->
+        <div id="screen-home" class="space-y-8">
+            <!-- Hero banner -->
+            <div class="bg-gradient-to-tr from-purple-100 via-pink-50 to-yellow-100 rounded-3xl p-6 md:p-8 text-center border-4 border-dashed border-pink-200 shadow-sm">
+                <h2 class="text-2xl md:text-3xl font-black text-gray-800 tracking-tight">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600">疑問詞を完ぺきにマスターしよう！</span>
+                </h2>
+                <p class="text-sm md:text-base text-gray-600 mt-2 font-medium">中学英語で一番大事な「質問する言葉」を、ゲーム感覚で攻略しよう！🎮</p>
+                <div class="mt-4 flex justify-center space-x-2">
+                    <span class="bg-yellow-400/20 text-yellow-800 text-xs px-3 py-1.5 rounded-full font-bold">初心者大歓迎！🔰</span>
+                    <span class="bg-purple-100 text-purple-800 text-xs px-3 py-1.5 rounded-full font-bold">音声つきで安心🔊</span>
+                    <span class="bg-rose-100 text-rose-800 text-xs px-3 py-1.5 rounded-full font-bold">動画授業アリ🎬</span>
+                </div>
+            </div>
+
+            <!-- Quick Access Video Feature -->
+            <div class="bg-gradient-to-r from-rose-50 to-pink-100 rounded-2xl p-5 border-2 border-rose-200 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <span class="bg-rose-500 text-white text-[10px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider">Video Tutorial</span>
+                    <h3 class="text-base font-black text-gray-800">「疑問詞がよくわからない...」そんな時は授業動画を見よう！</h3>
+                    <p class="text-xs text-gray-500">YouTubeの分かりやすい日本語の解説動画をまとめています。自由に見てみてね！</p>
+                </div>
+                <button onclick="changeScreen('videos')" class="bubble-btn bg-rose-500 hover:bg-rose-600 text-white font-bold px-6 py-3 rounded-xl text-xs whitespace-nowrap shadow-md">
+                    🎬 動画ライブラリを開く
+                </button>
+            </div>
+
+            <!-- Unit Cards Container -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Unit 11 Card -->
+                <div class="bg-white rounded-3xl p-6 border-4 border-teal-200 hover:border-teal-400 transition-all shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="bg-teal-400 text-white font-black text-sm px-3 py-1 rounded-full uppercase">Unit 11</span>
+                            <span class="text-xs text-gray-500 font-bold">疑問詞 (1)</span>
+                        </div>
+                        <h3 class="text-xl font-black text-gray-800 mb-2">基本の疑問詞を覚えよう！</h3>
+                        <p class="text-xs text-gray-500 mb-4">what / who / which / why / how / when / where の基本イメージと、疑問文の正しい語順を学びます。</p>
+                        
+                        <div class="space-y-2 mb-6">
+                            <div class="flex items-center space-x-2 text-xs text-gray-600">
+                                <span class="text-teal-500">✔</span> <span>基本疑問詞の意味と使い分け</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-xs text-gray-600">
+                                <span class="text-teal-500">✔</span> <span>疑問詞が「主語」になる場合とそうでない場合</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="startStudy('u11')" class="bubble-btn bg-teal-500 hover:bg-teal-600 text-white font-bold py-2.5 px-4 rounded-xl text-center shadow-md shadow-teal-100 text-sm">
+                            📖 学び直す
+                        </button>
+                        <button onclick="startQuiz('u11')" class="bubble-btn bg-amber-400 hover:bg-amber-500 text-white font-bold py-2.5 px-4 rounded-xl text-center shadow-md shadow-amber-100 text-sm">
+                            🎯 クイズ挑戦
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Unit 12 Card -->
+                <div class="bg-white rounded-3xl p-6 border-4 border-indigo-200 hover:border-indigo-400 transition-all shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="bg-indigo-400 text-white font-black text-sm px-3 py-1 rounded-full uppercase">Unit 12</span>
+                            <span class="text-xs text-gray-500 font-bold">疑問詞 (2)</span>
+                        </div>
+                        <h3 class="text-xl font-black text-gray-800 mb-2">発展の組み合わせ疑問詞！</h3>
+                        <p class="text-xs text-gray-500 mb-4">What color や How many, How long など、2語以上を組み合わせた疑問表現と how の活用法を極めます。</p>
+                        
+                        <div class="space-y-2 mb-6">
+                            <div class="flex items-center space-x-2 text-xs text-gray-600">
+                                <span class="text-indigo-500">✔</span> <span>疑問詞 + 名詞 (What color, Which doll, Whose hat)</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-xs text-gray-600">
+                                <span class="text-indigo-500">✔</span> <span>Howを用いた様々な表現 (how old, how far, how often)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="startStudy('u12')" class="bubble-btn bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2.5 px-4 rounded-xl text-center shadow-md shadow-indigo-100 text-sm">
+                            📖 学び直す
+                        </button>
+                        <button onclick="startQuiz('u12')" class="bubble-btn bg-amber-400 hover:bg-amber-500 text-white font-bold py-2.5 px-4 rounded-xl text-center shadow-md shadow-amber-100 text-sm">
+                            🎯 クイズ挑戦
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Time Attack Block -->
+            <div class="bg-gradient-to-r from-rose-400 via-pink-500 to-amber-500 rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute right-0 bottom-0 opacity-10 transform translate-y-6 translate-x-4 pointer-events-none">
+                    <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+                </div>
+                <div class="relative z-10">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <span class="bg-yellow-300 text-rose-700 font-extrabold text-xs px-3 py-1 rounded-full uppercase animate-pulse">HOT GAME 🔥</span>
+                        <h4 class="text-sm font-bold tracking-wider">疑問詞タイムアタック！</h4>
+                    </div>
+                    <h3 class="text-2xl md:text-3xl font-black mb-3 leading-tight">60秒で限界突破！爆速解答チャレンジ</h3>
+                    <p class="text-xs md:text-sm text-pink-50 max-w-xl mb-6">目の前に現れる文脈に合った正しい疑問詞を直感でタップ！連勝するとボーナス点もゲット！反射神経を研ぎ澄まそう！</p>
+                    
+                    <button onclick="startTimeAttack()" class="bubble-btn bg-white text-rose-600 hover:bg-rose-50 font-black px-8 py-3.5 rounded-2xl shadow-lg shadow-rose-900/30 text-sm inline-flex items-center space-x-2">
+                        <span>⚡ タイムアタックを始める！</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: VIDEO TUTORIALS -->
+        <div id="screen-videos" class="hidden space-y-6">
+            <div class="border-b pb-4">
+                <h2 class="text-2xl font-black text-gray-800 flex items-center space-x-2">
+                    <span>🎬</span>
+                    <span>疑問詞・英文法授業動画ライブラリ</span>
+                </h2>
+                <p class="text-xs text-gray-500 font-medium uppercase mt-1 tracking-wider">Free Video Lessons on Interrogatives / 5W1H</p>
+            </div>
+
+            <!-- Video Interface Split Screen -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Video Selection Sidebar List -->
+                <div class="space-y-3 lg:col-span-1">
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">動画授業を選択してください</p>
+                    <div id="video-playlist-container" class="space-y-3">
+                        <!-- Filled dynamically by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Video Main View Player -->
+                <div class="lg:col-span-2 bg-white rounded-3xl p-4 md:p-6 border-2 border-orange-100 shadow-md space-y-4">
+                    <div class="relative w-full overflow-hidden rounded-2xl bg-black aspect-video shadow-inner">
+                        <iframe id="video-player-iframe" class="absolute top-0 left-0 w-full h-full border-0" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+
+                    <!-- Video Details and Key takeaways -->
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="active-video-badge" class="bg-indigo-100 text-indigo-700 text-xs px-3 py-1 rounded-full font-black">学習ポイント</span>
+                            <h3 id="active-video-title" class="text-lg md:text-xl font-black text-gray-800">動画が選択されていません</h3>
+                        </div>
+                        <p id="active-video-desc" class="text-xs text-gray-600 leading-relaxed bg-slate-50 p-4 rounded-xl border">
+                            リストから見てみたい解説動画を選んで、再生ボタンを押してね。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: STUDY MODE -->
+        <div id="screen-study" class="hidden space-y-6">
+            <!-- Back Button and Title -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4">
+                <div class="flex items-center space-x-3">
+                    <button onclick="changeScreen('home')" class="bubble-btn bg-gray-100 text-gray-700 font-bold px-4 py-2 rounded-xl text-sm hover:bg-gray-200">
+                        ← 戻る (Back)
+                    </button>
+                    <div>
+                        <h2 id="study-unit-title" class="text-xl md:text-2xl font-black text-gray-800">Unit 11 疑問詞学習</h2>
+                        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Concept Explorer & Examples</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="toggleStudyTranslation()" class="bg-purple-100 hover:bg-purple-200 text-purple-700 font-bold text-xs px-3 py-2 rounded-xl">
+                        💡 英語解説を表示 / 非表示
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interrogatives Grid Visual Reference (Flashcards) -->
+            <div id="interrogative-cards-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <!-- Dynamically filled with interactive SVGs representing each question word -->
+            </div>
+
+            <!-- Detailed Explanation Segment -->
+            <div class="bg-white rounded-3xl p-6 border-2 border-orange-100 shadow-md">
+                <h3 class="text-lg font-black text-gray-800 mb-4 flex items-center space-x-2">
+                    <span class="text-xl">💡</span>
+                    <span>文法のひみつ (Grammar Keypoints)</span>
+                </h3>
+                <div id="study-explanation-text" class="space-y-4 text-sm text-gray-700 leading-relaxed">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- Custom Sample Sentences Section -->
+            <div class="bg-white rounded-3xl p-6 border-2 border-indigo-100 shadow-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-black text-gray-800 flex items-center space-x-2">
+                        <span class="text-xl">📣</span>
+                        <span>声に出して読おう！(Listen & Pronounce)</span>
+                    </h3>
+                    <span class="text-xs text-indigo-500 font-bold hidden sm:inline">スピーカーマークをタップしてね！</span>
+                </div>
+                
+                <div id="study-sentences-container" class="space-y-4">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bg-yellow-50 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 border border-yellow-200">
+                <span class="text-xs font-bold text-yellow-800 text-center md:text-left">しっかりと学習したかな？準備ができたらクイズにチャレンジしよう！</span>
+                <button id="study-to-quiz-btn" class="bubble-btn bg-amber-500 hover:bg-amber-600 text-white font-extrabold px-6 py-3 rounded-xl text-sm shadow-md text-center">
+                    🎯 このユニットのクイズを解く！
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN: QUIZ / CHALLENGE MODE -->
+        <div id="screen-quiz" class="hidden space-y-6">
+            <!-- Quiz Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
+                <div class="flex items-center space-x-3">
+                    <button onclick="changeScreen('home')" class="bubble-btn bg-gray-100 text-gray-700 font-bold px-4 py-2 rounded-xl text-sm hover:bg-gray-200">
+                        ← やめる (Exit)
+                    </button>
+                    <div>
+                        <h2 id="quiz-unit-title" class="text-xl md:text-2xl font-black text-gray-800">Unit 11 クイズセクション</h2>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <span id="quiz-badge" class="bg-amber-400 text-white text-[10px] px-2 py-0.5 rounded-md font-bold uppercase">Challenge</span>
+                            <span id="quiz-progress-text" class="text-xs text-gray-500 font-bold">第 1 / 10 問</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Simple Score HUD -->
+                <div class="flex items-center space-x-4 self-end sm:self-auto bg-gray-50 px-4 py-2 rounded-xl border">
+                    <div class="text-right">
+                        <p class="text-[10px] text-gray-500 font-bold">正解数 / 正解率</p>
+                        <p class="text-sm font-black text-emerald-600" id="quiz-stats">0/0 (0%)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden shadow-inner">
+                <div id="quiz-progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 border-2 border-indigo-100 shadow-md space-y-6 relative overflow-hidden">
+                <!-- Pattern Badge -->
+                <div class="absolute top-0 right-0">
+                    <span id="quiz-pattern" class="bg-indigo-50 text-indigo-700 text-[10px] font-extrabold px-3 py-1.5 rounded-bl-2xl">穴埋め問題</span>
+                </div>
+
+                <!-- Japanese Translation Guidance -->
+                <div class="space-y-2 mt-2">
+                    <p class="text-xs text-indigo-600 font-extrabold uppercase tracking-widest">和訳 (Japanese Meaning)</p>
+                    <p id="quiz-question-jp" class="text-base md:text-xl font-bold text-gray-800 leading-normal">彼らはどこでキャッチボールをしますか。</p>
+                </div>
+
+                <!-- English Input Frame -->
+                <div class="bg-slate-50 rounded-2xl p-6 border border-dashed border-slate-300 flex flex-col items-center justify-center min-h-[120px]">
+                    <p id="quiz-question-en" class="text-xl md:text-2xl font-semibold tracking-wide text-gray-700 text-center leading-relaxed">
+                        <!-- Filled with inputs or blanks dynamically -->
+                    </p>
+                </div>
+
+                <!-- Multiple Choice or Word Sorting Options Box -->
+                <div id="quiz-options-box" class="space-y-3">
+                    <p class="text-xs text-gray-500 font-bold uppercase tracking-widest">選択肢 (Choose the correct option)</p>
+                    <div id="quiz-choices-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Filled with action buttons dynamically -->
+                    </div>
+                </div>
+
+                <!-- Sorting Area (Only visible for Sorting tasks) -->
+                <div id="quiz-sorting-box" class="hidden space-y-4">
+                    <p class="text-xs text-gray-500 font-bold uppercase tracking-widest">語順を並べ替えよう！タップすると並べ替わるよ</p>
+                    <!-- Displayed sorted items -->
+                    <div id="quiz-sorting-slots" class="min-h-[50px] bg-indigo-50/50 rounded-xl p-3 border border-indigo-200 flex flex-wrap gap-2 items-center justify-center">
+                        <!-- Clicked words go here -->
+                    </div>
+                    <!-- Source items to select from -->
+                    <div id="quiz-sorting-pool" class="flex flex-wrap gap-2 justify-center py-2">
+                        <!-- Scrambled words appear here -->
+                    </div>
+                    <!-- Submit button for sorting -->
+                    <div class="flex justify-end">
+                        <button onclick="submitSortingAnswer()" class="bubble-btn bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-6 py-3 rounded-xl text-sm shadow-md">
+                            これで決定！(Check Answer)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback Area (Hidden by default, shows after answering) -->
+            <div id="quiz-feedback" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex items-center space-x-4">
+                <div class="text-2xl" id="quiz-feedback-icon">🎉</div>
+                <div class="flex-grow">
+                    <h4 class="font-extrabold text-emerald-800 text-sm" id="quiz-feedback-title">正解！ Great job!</h4>
+                    <p class="text-xs text-emerald-600 mt-0.5" id="quiz-feedback-msg">完璧な語順です！その調子で進みましょう。</p>
+                </div>
+                <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="bubble-btn bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow">
+                    次へ進む (Next) →
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN: TIME ATTACK ARENA -->
+        <div id="screen-timeattack" class="hidden space-y-6 flex-grow flex flex-col justify-between">
+            <!-- HUD -->
+            <div class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border">
+                <div class="flex items-center space-x-2">
+                    <span class="text-rose-500 animate-pulse text-xl">⏳</span>
+                    <span id="timeattack-timer" class="text-2xl font-black text-rose-600 tracking-wide">60s</span>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-[9px] text-gray-400 font-bold uppercase">Current Combo</p>
+                    <p id="timeattack-combo" class="text-sm font-black text-amber-500">COMBO x0</p>
+                </div>
+
+                <div class="text-right">
+                    <p class="text-[9px] text-gray-400 font-bold uppercase">Total Score</p>
+                    <p id="timeattack-score" class="text-xl font-black text-orange-600">0 pts</p>
+                </div>
+            </div>
+
+            <!-- Gameplay Zone -->
+            <div class="flex-grow flex flex-col justify-center items-center my-6 space-y-6">
+                <!-- Prompt Card -->
+                <div class="w-full bg-white rounded-3xl p-6 border-4 border-rose-100 shadow-lg text-center max-w-xl space-y-4">
+                    <span class="bg-rose-100 text-rose-700 font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wider">Fast-paced Match</span>
+                    
+                    <p id="ta-question-jp" class="text-base text-gray-500 font-medium">（あなたは何色が好きですか）</p>
+                    <p id="ta-question-en" class="text-xl md:text-2xl font-black tracking-wide text-gray-800 leading-normal">
+                        <span class="border-b-4 border-dashed border-rose-400 text-rose-500 px-2 font-black">______</span> color do you like?
+                    </p>
+                    <p id="ta-answer-hint" class="text-xs text-indigo-500 font-bold mt-1">Hint: I like blue.</p>
+                </div>
+
+                <!-- Big Bubble Button Options (Dynamic click events will be bound via JS to fix evaluation mismatch) -->
+                <div class="w-full max-w-xl grid grid-cols-2 gap-4">
+                    <button id="ta-choice-0" class="bubble-btn bg-amber-400 hover:bg-amber-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-amber-600 active:border-b-0">
+                        WHAT
+                    </button>
+                    <button id="ta-choice-1" class="bubble-btn bg-teal-400 hover:bg-teal-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-teal-600 active:border-b-0">
+                        WHO
+                    </button>
+                    <button id="ta-choice-2" class="bubble-btn bg-indigo-400 hover:bg-indigo-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-indigo-600 active:border-b-0">
+                        WHICH
+                    </button>
+                    <button id="ta-choice-3" class="bubble-btn bg-rose-400 hover:bg-rose-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-rose-600 active:border-b-0">
+                        WHERE
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer indicator -->
+            <div class="text-center">
+                <button onclick="exitTimeAttack()" class="text-xs font-bold text-gray-400 hover:text-rose-500 transition-colors">
+                    🏳️ タイムアタックを終了してマイページへ戻る
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN: SCORE / RESULT VIEW -->
+        <div id="screen-result" class="hidden max-w-md mx-auto bg-white rounded-3xl p-8 border-4 border-yellow-200 shadow-xl text-center space-y-6">
+            <div class="relative flex justify-center">
+                <div class="w-24 h-24 bg-gradient-to-tr from-amber-400 to-yellow-300 rounded-full flex items-center justify-center shadow-lg border-4 border-white animate-bounce-slow">
+                    <span id="result-emoji" class="text-5xl">🏆</span>
+                </div>
+            </div>
+
+            <div>
+                <h3 id="result-headline" class="text-2xl font-black text-gray-800">おめでとう！ Excellent!</h3>
+                <p id="result-message" class="text-xs text-gray-500 mt-1">君は疑問詞のマスターに一歩近づいたよ！</p>
+            </div>
+
+            <div class="bg-yellow-50 rounded-2xl p-4 border border-yellow-200/50 space-y-3">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-600 font-bold">正解数 (Correct Answers):</span>
+                    <span id="result-score" class="text-lg font-black text-orange-600">8 / 10 問</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-600 font-bold">正解率 (Accuracy Rate):</span>
+                    <span id="result-accuracy" class="text-lg font-black text-orange-600">80%</span>
+                </div>
+                <div id="result-ta-block" class="hidden flex justify-between items-center text-sm border-t pt-2 mt-2">
+                    <span class="text-gray-600 font-bold">タイムアタック獲得スコア:</span>
+                    <span id="result-ta-score" class="text-lg font-black text-pink-600">320 pts</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+                <button onclick="changeScreen('home')" class="bubble-btn bg-gradient-to-r from-orange-400 to-amber-400 hover:from-orange-500 hover:to-amber-500 text-white font-black py-3 rounded-xl shadow-md text-sm">
+                    🏠 ホームへ戻る (Back to Home)
+                </button>
+                <button id="result-retry-btn" class="bubble-btn bg-gray-100 hover:bg-gray-200 text-gray-700 font-extrabold py-2.5 rounded-xl text-xs">
+                    🔄 もう一回挑戦する (Retry)
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-100 border-t py-6 mt-8">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500">
+            <p>© 2026 疑問詞クエスト. All rights reserved. Designed for active English learners.</p>
+            <div class="flex space-x-4">
+                <span class="font-bold text-gray-600">Bilingual Learning Platform</span>
+                <span class="text-orange-400 font-black">Level 1 ~ 2 Junior High School English</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Database of high-quality Japanese tutorial lessons on YouTube for JHS Interrogatives
+        const VideoDatabase = [
+            {
+                id: "t4mujQKmVvw",
+                title: "疑問詞の超基本 & 2つの語順ルール",
+                descJa: "「どこで・誰が・何を」を表す5W1Hの基本！疑問詞のすぐ後ろに『動詞』が続く主語パターンと、『普通の疑問文』が続くパターンの違いを分かりやすく解説します。",
+                descEn: "Learn the core 5W1H rules! This video explains when interrogatives act as the direct subject versus when they follow standard auxiliary/be-verb question patterns.",
+                tag: "UNIT 11"
+            },
+            {
+                id: "RwQsGlMe8tM",
+                title: "疑問詞 how の発展・便利な組み合わせ",
+                descJa: "「どうやって」だけで終わらない how の不思議！ How old (年齢), How many (個数), How long (期間), How far (距離) などのセット表現をまとめて完全攻略！",
+                descEn: "Master complex 'How' phrases including 'how old', 'how many', 'how long', and 'how far'. Extremely useful for everyday conversations and exams.",
+                tag: "UNIT 12"
+            },
+            {
+                id: "Q1QUxFuUlqE",
+                title: "疑問詞 whose ＋ 名詞 の秘密を解説！",
+                descJa: "「だれの〇〇ですか？」とたずねる whose + 名詞 (whose hat, whose gloves) の基本ルール！主語にする方法と返答の仕方の違いをていねいに解説します。",
+                descEn: "Explore 'Whose' structure combined with nouns. Learn how to ask about ownership and formulate native-sounding English answers.",
+                tag: "UNIT 12"
+            },
+            {
+                id: "Fty1eUgLG10",
+                title: "どのように学校へ行く？「手段・方法」の how",
+                descJa: "「どうやって料理した？」「どうやって駅に行く？」など、やり方や交通手段をたずねる時の How の使い方と、具体的な答え方をやさしく解説！",
+                descEn: "Focus on how to use 'How' for asking about methods, directions, cooking recipes, or transport. Includes common standard JHS practices.",
+                tag: "UNIT 11/12"
+            }
+        ];
+
+        // Database of interrogative words & illustrations
+        const InterrogativesDb = {
+            what: {
+                ja: "何", en: "What", icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
+                hintJa: "物、事柄、名前などをたずねるときに使います。", hintEn: "Used to ask about things, actions, names, etc."
+            },
+            who: {
+                ja: "だれ", en: "Who", icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>`,
+                hintJa: "人をたずねるときに使います。", hintEn: "Used to ask about people."
+            },
+            which: {
+                ja: "どちら / どれ", en: "Which", icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>`,
+                hintJa: "いくつかの選択肢の中から選ばせるときに使います。", hintEn: "Used when asking to choose from several options."
+            },
+            why: {
+                ja: "なぜ / どうして", en: "Why", icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 113.536 0V21h2v-2.1c.338-.047.674-.132.99-.253L15 17h-3"></path></svg>`,
+                hintJa: "理由や原因をたずねるときに使います。Because〜で答えるのが基本です。", hintEn: "Used to ask for reasons or causes. Answer typically starts with 'Because'."
+            },
+            how: {
+                ja: "どうやって / どのように", en: "How", icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>`,
+                hintJa: "手段・方法、あるいは物事の状態（いかがですか？）をたずねます。", hintEn: "Used to ask about methods, tools, or states/conditions."
+            },
+            when: {
+                ja: "いつ", en: "When", icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
+                hintJa: "時期、時間、日にちなどをたずねるときに使います。", hintEn: "Used to ask about times, dates, or periods."
+            },
+            where: {
+                ja: "どこに [で, へ]", en: "Where", icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>`,
+                hintJa: "場所や位置をたずねるときに使います。", hintEn: "Used to ask about places or locations."
+            },
+            whose: {
+                ja: "だれの / だれのもの", en: "Whose", icon: `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>`,
+                hintJa: "物の所有者（だれのか？）をたずねるときに使います。", hintEn: "Used to ask who the owner of an item is."
+            }
+        };
+
+        // Complete Bilingual Grammar Explanations Dataset (from UNIT 11 / UNIT 12 .docx)
+        const GrammarExplanations = {
+            u11: {
+                titleJa: "Unit 11: 疑問詞 (1) のきほん",
+                titleEn: "Unit 11: Basics of Interrogatives",
+                textJa: `
+                    <div class="space-y-4 font-sans text-left">
+                        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+                            <span class="font-bold text-amber-800">📌 1. 疑問詞の意味をバッチリおさえよう！ (Verbatim from UNIT 11)</span>
+                            <ul class="list-disc list-inside mt-2 space-y-1 text-gray-700 text-xs">
+                                <li><strong>what</strong>：「何」を表す。 (What are you doing?)</li>
+                                <li><strong>who</strong>：「だれ」を表す。 (Who is that boy?)</li>
+                                <li><strong>which</strong>：「どちら、どれ」を表す。 (Which do you prefer?)</li>
+                                <li><strong>why</strong>：「なぜ」を表す。 (Why did you laugh?)</li>
+                                <li><strong>how</strong>：「どうやって」（手段・方法）を表す。 (How do you go to school?)</li>
+                                <li><strong>when</strong>：「いつ」を表す。 (When does the train leave?)</li>
+                                <li><strong>where</strong>：「どこで、どこに」を表す。 (Where is my dog?)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200">
+                            <span class="font-bold text-indigo-800">📌 2. ２つの超重要な語順パターン！</span>
+                            <p class="mt-2 text-xs text-gray-600">疑問詞の文をつくるときは、その疑問詞が<strong>「だれが」「何が」という主語になっているかどうか</strong>で語順が変わります！</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                                <div class="bg-white p-3 rounded-lg border">
+                                    <span class="bg-emerald-100 text-emerald-800 text-[10px] px-2 py-0.5 rounded font-black uppercase">パターン A: 疑問詞が主語</span>
+                                    <p class="font-black text-xs text-gray-800 mt-2">〈疑問詞 ＋ 動詞 ...?〉</p>
+                                    <p class="text-[11px] text-gray-500 mt-1">だれが、何がその動作をするのかたずねる場合、疑問詞の後ろはそのまま普通の動詞がきます。</p>
+                                    <p class="text-xs text-blue-600 font-bold mt-2">Who took this picture? (だれがこの写真を撮りましたか)</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border">
+                                    <span class="bg-rose-100 text-rose-800 text-[10px] px-2 py-0.5 rounded font-black uppercase">パターン B: 疑問詞が主語以外</span>
+                                    <p class="font-black text-xs text-gray-800 mt-2">〈疑問詞 ＋ 疑問文の語順 ?〉</p>
+                                    <p class="text-[11px] text-gray-500 mt-1">それ以外のすべての質問では、疑問詞の直後に do / does / did / is / are などの通常の疑問文の形が続きます。</p>
+                                    <p class="text-xs text-blue-600 font-bold mt-2">What do you want? (あなたは何がほしいのですか)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                textEn: `
+                    <div class="space-y-4 text-left">
+                        <div class="bg-amber-50/50 p-4 rounded-xl border border-amber-200">
+                            <span class="font-bold text-amber-800">📌 1. Remember the Meanings of Interrogative Words!</span>
+                            <ul class="list-disc list-inside mt-2 space-y-1 text-gray-700 text-xs">
+                                <li><strong>what</strong>: Asks about things, actions, names, etc. (What are you doing?)</li>
+                                <li><strong>who</strong>: Asks about people. (Who is that boy?)</li>
+                                <li><strong>which</strong>: Asks to choose from limited alternatives. (Which do you prefer?)</li>
+                                <li><strong>why</strong>: Asks for reasons or causes. (Why did you laugh?)</li>
+                                <li><strong>how</strong>: Asks about methods, means, or state. (How do you go to school?)</li>
+                                <li><strong>when</strong>: Asks about time, date, or period. (When does the train leave?)</li>
+                                <li><strong>where</strong>: Asks about places or locations. (Where is my dog?)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-200">
+                            <span class="font-bold text-indigo-800">📌 2. Two Crucial Word-Order Rules!</span>
+                            <p class="mt-2 text-xs text-gray-600">The structure depends on whether the interrogative acts as the **Subject** or not!</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                                <div class="bg-white p-3 rounded-lg border">
+                                    <span class="bg-emerald-100 text-emerald-800 text-[10px] px-2 py-0.5 rounded font-black uppercase">Pattern A: Interrogative as Subject</span>
+                                    <p class="font-black text-xs text-gray-800 mt-2">〈Interrogative + Verb ...?〉</p>
+                                    <p class="text-[11px] text-gray-500 mt-1">If asking 'who' or 'what' did the action, simply follow the interrogative directly with a verb.</p>
+                                    <p class="text-xs text-blue-600 font-bold mt-2">Who took this picture?</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border">
+                                    <span class="bg-rose-100 text-rose-800 text-[10px] px-2 py-0.5 rounded font-black uppercase">Pattern B: Interrogative not as Subject</span>
+                                    <p class="font-black text-xs text-gray-800 mt-2">〈Interrogative + Question Word Order?〉</p>
+                                    <p class="text-[11px] text-gray-500 mt-1">If the interrogative is not the subject, write it first, followed by the auxiliary/be-verb question form (do you / did they / are you).</p>
+                                    <p class="text-xs text-blue-600 font-bold mt-2">What do you want?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                sentences: [
+                    { en: "Who took this picture?", ja: "だれがこの写真を撮ったのですか。" },
+                    { en: "What do you want?", ja: "あなたは何がほしいのですか。" },
+                    { en: "Where do they play catch?", ja: "彼らはどこでキャッチボールをしますか。" },
+                    { en: "Why were you late for the meeting?", ja: "あなたはなぜ会議に遅刻したのですか。" },
+                    { en: "How did the women cook this fish?", ja: "その女性たちはどうやってこの魚を料理したのですか。" }
+                ]
+            },
+            u12: {
+                titleJa: "Unit 12: 疑問詞 (2) のコンビネーション",
+                titleEn: "Unit 12: Complex Interrogatives & 'How' phrases",
+                textJa: `
+                    <div class="space-y-4 font-sans text-left">
+                        <div class="bg-pink-50 p-4 rounded-xl border border-pink-200">
+                            <span class="font-bold text-pink-800">📌 1. 〈疑問詞 ＋ 名詞〉の強力コンビ！ (Verbatim from UNIT 12)</span>
+                            <p class="mt-1 text-xs text-gray-700">疑問詞の直後に名詞をくっつけて、<strong>「何色？」「どのケーキ？」「だれのかさ？」</strong>のように細かく質問することができます！</p>
+                            <ul class="list-disc list-inside mt-2 space-y-1 text-gray-600 text-xs">
+                                <li><strong>What color</strong> do you like? （あなたは何色が好きですか）</li>
+                                <li><strong>Which cake</strong> will you buy? （あなたはどのケーキを買いますか）</li>
+                                <li><strong>Whose umbrella</strong> is that? （あれはだれのかさですか）</li>
+                            </ul>
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+                            <span class="font-bold text-amber-800">📌 2. howを使った超重要セットフレーズ！ (Verbatim from UNIT 12)</span>
+                            <p class="mt-1 text-xs text-gray-700">単体の how は「どうやって」ですが、形容詞や副詞をうしろに続けることで、様々な数、量、程度を細かくたずねられます！</p>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3">
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How much</p>
+                                    <p class="text-[10px] text-gray-500">いくらですか / 値段</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How many</p>
+                                    <p class="text-[10px] text-gray-500">いくつありますか / 数</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How long</p>
+                                    <p class="text-[10px] text-gray-500">どのくらいの長さ・期間ですか</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How old</p>
+                                    <p class="text-[10px] text-gray-500">何歳・どれくらい古いですか</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How often</p>
+                                    <p class="text-[10px] text-gray-500">どのくらいの頻度・間隔ですか</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How far</p>
+                                    <p class="text-[10px] text-gray-500">どのくらいの距離・どこまでですか</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs col-span-2 md:col-span-1">
+                                    <p class="font-bold text-rose-600">How soon</p>
+                                    <p class="text-[10px] text-gray-500">あとどれくらいで始まりますか</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                textEn: `
+                    <div class="space-y-4 text-left font-sans">
+                        <div class="bg-pink-50/50 p-4 rounded-xl border border-pink-200">
+                            <span class="font-bold text-pink-800">📌 1. The Power-Combo: 〈Interrogative + Noun〉</span>
+                            <p class="mt-1 text-xs text-gray-700">By placing a noun immediately after the interrogative, you can ask extremely specific questions!</p>
+                            <ul class="list-disc list-inside mt-2 space-y-1 text-gray-600 text-xs">
+                                <li><strong>What color</strong> do you like?</li>
+                                <li><strong>Which cake</strong> will you buy?</li>
+                                <li><strong>Whose umbrella</strong> is that?</li>
+                            </ul>
+                        </div>
+                        <div class="bg-amber-50/50 p-4 rounded-xl border border-amber-200">
+                            <span class="font-bold text-amber-800">📌 2. Highly Essential 'How' Combos!</span>
+                            <p class="mt-1 text-xs text-gray-700">By modifying "how" with adjectives or adverbs, you can ask about amounts, age, distances, frequencies, etc.</p>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3">
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How much</p>
+                                    <p class="text-[10px] text-gray-500">Price / Amount</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How many</p>
+                                    <p class="text-[10px] text-gray-500">Quantity / Count</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How long</p>
+                                    <p class="text-[10px] text-gray-500">Length / Duration</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How old</p>
+                                    <p class="text-[10px] text-gray-500">Age / Antiquity</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How often</p>
+                                    <p class="text-[10px] text-gray-500">Frequency</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs">
+                                    <p class="font-bold text-indigo-600">How far</p>
+                                    <p class="text-[10px] text-gray-500">Distance</p>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border text-center text-xs col-span-2 md:col-span-1">
+                                    <p class="font-bold text-rose-600">How soon</p>
+                                    <p class="text-[10px] text-gray-500">In how many minutes</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                sentences: [
+                    { en: "What flower does your mother like?", ja: "あなたのお母さんは何の花が好きですか。" },
+                    { en: "Whose gloves are these?", ja: "これはだれの手袋ですか。" },
+                    { en: "How many guests will you invite?", ja: "あなたは何人の客を招待するつもりですか。" },
+                    { en: "How often does Lisa go to the movies?", ja: "リサはどのくらい頻繁に映画に行きますか。" },
+                    { en: "How far is it to the aquarium?", ja: "水族館まではどのくらいの距離ですか。" }
+                ]
+            }
+        };
+
+        // Textbook Database of Quizzes (Units 11 & 12)
+        const QuizQuestions = {
+            u11: [
+                // Section 1: Basic Fill in the blanks from "UNIT 11疑問詞.docx"
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 1",
+                    jp: "お店で何を買いましたか。─ チーズをいくらか買いました。",
+                    en: "<span class='border-b-2 border-orange-500 px-4 text-orange-600 font-extrabold'>[ ? ]</span> did you buy at the store? ─ I bought some cheese.",
+                    answer: "what",
+                    choices: ["what", "who", "which", "why"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 1",
+                    jp: "彼らはどこを訪れる予定ですか。─ 東京スカイツリーを訪れる予定です。",
+                    en: "<span class='border-b-2 border-orange-500 px-4 text-orange-600 font-extrabold'>[ ? ]</span> are they going to visit? ─ They’re going to visit Tokyo Skytree.",
+                    answer: "where",
+                    choices: ["where", "when", "why", "who"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 1",
+                    jp: "紅茶とコーヒー、どちらが好みですか。─ 紅茶の方が好きです。",
+                    en: "<span class='border-b-2 border-orange-500 px-4 text-orange-600 font-extrabold'>[ ? ]</span> do you prefer, tea or coffee? ─ I prefer tea.",
+                    answer: "which",
+                    choices: ["which", "what", "how", "who"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 1",
+                    jp: "アンとジュディはなぜ駅へ行ったのですか。─ 友人のケビンに会うためです。",
+                    en: "<span class='border-b-2 border-orange-500 px-4 text-orange-600 font-extrabold'>[ ? ]</span> did Ann and Judy go to the station? ─ To meet their friend Kevin.",
+                    answer: "why",
+                    choices: ["why", "how", "where", "when"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 1",
+                    jp: "コウジは今日、どうやって学校に来ましたか。─ 自転車で来ました。",
+                    en: "<span class='border-b-2 border-orange-500 px-4 text-orange-600 font-extrabold'>[ ? ]</span> did Koji come to school today? ─ By bicycle.",
+                    answer: "how",
+                    choices: ["how", "why", "when", "what"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 1",
+                    jp: "エミはいつ日本に着きましたか。─ ３時間ほど前です。",
+                    en: "<span class='border-b-2 border-orange-500 px-4 text-orange-600 font-extrabold'>[ ? ]</span> did Emi get to Japan? ─ About three hours ago.",
+                    answer: "when",
+                    choices: ["when", "where", "how", "who"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 1",
+                    jp: "だれがパーティーでスピーチをしますか。─ ブラウン先生がします。",
+                    en: "<span class='border-b-2 border-orange-500 px-4 text-orange-600 font-extrabold'>[ ? ]</span> will make a speech at the party? ─ Mr. Brown will.",
+                    answer: "who",
+                    choices: ["who", "which", "what", "why"]
+                },
+                // Section 2A: Translate filling blanks from "UNIT 11疑問詞.docx"
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 2A",
+                    jp: "だれがこの箱を開けましたか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> this box?",
+                    answer: "Who opened",
+                    choices: ["Who opened", "What opened", "Who open", "Who did open"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 2A",
+                    jp: "彼らはどこでキャッチボールをしますか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 3 ]</span> play catch?",
+                    answer: "Where do they",
+                    choices: ["Where do they", "Where did they", "Where they do", "Where does they"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 2A",
+                    jp: "あなたのお姉さんはこの詩についてどう思っていますか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> your sister think about this poem?",
+                    answer: "What does",
+                    choices: ["What does", "How does", "What do", "How thinks"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 2A",
+                    jp: "どちらがリョウの帽子ですか，赤いのですか，それとも青いのですか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> Ryo’s cap, the red one or the blue one?",
+                    answer: "Which is",
+                    choices: ["Which is", "What is", "Who is", "Where is"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 2A",
+                    jp: "その女性たちはどうやってこの魚を料理したのですか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> the women <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 3 ]</span> this fish?",
+                    answer: "How did cook",
+                    choices: ["How did cook", "How do cook", "Why did cooking", "Where did buy"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 2A",
+                    jp: "あなたはなぜ会議に遅刻したのですか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 3 ]</span> late for the meeting?",
+                    answer: "Why were you",
+                    choices: ["Why were you", "Why are you", "Why did you", "Why was you"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 11 - Section 2A",
+                    jp: "その交通事故はいつ起こったのですか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> the traffic accident <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 3 ]</span>?",
+                    answer: "When did happen",
+                    choices: ["When did happen", "When was happened", "Where did happen", "When does happen"]
+                },
+                // Section 2B: Sentence Scrambling from "UNIT 11疑問詞.docx"
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-1(a)",
+                    jp: "ユキはデパートでだれに会いましたか。",
+                    en: "the department store?",
+                    words: ["Who", "did", "Yuki", "see", "at"],
+                    answer: "Who did Yuki see at"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-1(b)",
+                    jp: "あなたたちは動物園（the zoo）でだれに会いましたか。",
+                    en: "",
+                    words: ["Who", "did", "you", "see", "at", "the", "zoo?"],
+                    answer: "Who did you see at the zoo?"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-2(a)",
+                    jp: "だれが先週、このコンピュータを買いましたか。",
+                    en: "?",
+                    words: ["Who", "bought", "this", "computer", "last", "week"],
+                    answer: "Who bought this computer last week"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-2(b)",
+                    jp: "だれが昨夜、このコンピュータを使いましたか。",
+                    en: "",
+                    words: ["Who", "used", "this", "computer", "last", "night?"],
+                    answer: "Who used this computer last night?"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-3(a)",
+                    jp: "あなたはいつフルートを練習するつもりですか。",
+                    en: "the flute?",
+                    words: ["When", "are", "you", "going", "to", "practice"],
+                    answer: "When are you going to practice"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-3(b)",
+                    jp: "彼女はいつテニスを練習するつもりですか。",
+                    en: "",
+                    words: ["When", "is", "she", "going", "to", "practice", "tennis?"],
+                    answer: "When is she going to practice tennis?"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-4(a)",
+                    jp: "いすの上には何がありますか。",
+                    en: "",
+                    words: ["What", "is", "on", "the", "chair?"],
+                    answer: "What is on the chair?"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-4(b)",
+                    jp: "ベッドの下には何がありましたか。",
+                    en: "",
+                    words: ["What", "was", "under", "the", "bed?"],
+                    answer: "What was under the bed?"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-5(a)",
+                    jp: "あなたはどうやってドイツ語を勉強しますか。",
+                    en: "?",
+                    words: ["How", "do", "you", "study", "German"],
+                    answer: "How do you study German"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-5(b)",
+                    jp: "ヨウコ（Yoko）はどうやって中国語を勉強しますか。",
+                    en: "",
+                    words: ["How", "does", "Yoko", "study", "Chinese?"],
+                    answer: "How does Yoko study Chinese?"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-6(a)",
+                    jp: "彼はなぜ昨日，電車に乗り遅れたのですか。",
+                    en: "yesterday?",
+                    words: ["Why", "did", "he", "miss", "the", "train"],
+                    answer: "Why did he miss the train"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 11 - Section 2B-6(b)",
+                    jp: "彼らはなぜ今朝，バスに乗り遅れたのですか。",
+                    en: "",
+                    words: ["Why", "did", "they", "miss", "the", "bus", "this", "morning?"],
+                    answer: "Why did they miss the bus this morning?"
+                }
+            ],
+            u12: [
+                // Section 1A from "UNIT 12疑問詞.docx"
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 12 - Section 1A-1",
+                    jp: "あなたのお母さんは何の花が好きですか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> does your mother like?",
+                    answer: "What flower",
+                    choices: ["What flower", "Which flowers", "Whose flower", "What colors"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 12 - Section 1A-2",
+                    jp: "どの男の子がスピーチコンテストで優勝しましたか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> won first prize at the speech contest?",
+                    answer: "Which boy",
+                    choices: ["Which boy", "What boy", "Who boy", "Whose boy"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 12 - Section 1A-3",
+                    jp: "これはだれの手袋ですか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 3 ]</span> these?",
+                    answer: "Whose gloves are",
+                    choices: ["Whose gloves are", "Whose gloves is", "Who gloves are", "Which gloves are"]
+                },
+                // Section 1B Sorting from "UNIT 12疑問詞.docx"
+                {
+                    type: "sort",
+                    pattern: "Unit 12 - Section 1B-1",
+                    jp: "彼女の国では何のスポーツが人気がありますか。",
+                    en: "her country?",
+                    words: ["What", "sport", "is", "popular", "in"],
+                    answer: "What sport is popular in"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 12 - Section 1B-2",
+                    jp: "あなたは昨日，だれの帽子を借りましたか。",
+                    en: "yesterday?",
+                    words: ["Whose", "hat", "did", "you", "borrow"],
+                    answer: "Whose hat did you borrow"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 12 - Section 1B-3",
+                    jp: "あなたはどちらの人形を作りますか。",
+                    en: "?",
+                    words: ["Which", "doll", "will", "you", "make"],
+                    answer: "Which doll will you make"
+                },
+                // Section 2A (How phrases) from "UNIT 12疑問詞.docx"
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 12 - Section 2A-1",
+                    jp: "長期休暇はいかがでしたか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-4 text-indigo-600 font-bold'>[ ? ]</span> was your long vacation?",
+                    answer: "How",
+                    choices: ["How", "When", "What", "Where"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 12 - Section 2A-2",
+                    jp: "彼らはあとどのくらいでその仕事を終えますか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> will they finish their work?",
+                    answer: "How soon",
+                    choices: ["How soon", "How long", "How fast", "How often"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 12 - Section 2A-3",
+                    jp: "メグはどのくらい頻繁に友だちにメールを送りますか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> does Meg send an e-mail to her friends?",
+                    answer: "How often",
+                    choices: ["How often", "How long", "How soon", "How far"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 12 - Section 2A-4",
+                    jp: "あなたは何人の客をティーパーティーに招待するつもりですか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> guests will you invite to the tea party?",
+                    answer: "How many",
+                    choices: ["How many", "How much", "How long", "How old"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 12 - Section 2A-5",
+                    jp: "この学校は創立何年ですか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> is this school?",
+                    answer: "How old",
+                    choices: ["How old", "How long", "How far", "How much"]
+                },
+                {
+                    type: "fill-blank",
+                    pattern: "Unit 12 - Section 2A-6",
+                    jp: "あなたの両親は毎日どのくらいの距離を歩きますか。",
+                    en: "<span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 1 ]</span> <span class='border-b-2 border-indigo-500 px-2 text-indigo-600 font-bold'>[ 2 ]</span> do your parents walk every day?",
+                    answer: "How far",
+                    choices: ["How far", "How long", "How often", "How soon"]
+                },
+                // Section 2B How Sorting from "UNIT 12疑問詞.docx"
+                {
+                    type: "sort",
+                    pattern: "Unit 12 - Section 2B-1",
+                    jp: "リサはどのくらい頻繁にその映画館へ行きますか。",
+                    en: "to the movie theater?",
+                    words: ["How", "often", "does", "Lisa", "go"],
+                    answer: "How often does Lisa go"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 12 - Section 2B-2",
+                    jp: "彼らはどのくらいの間，日本に滞在する予定ですか。",
+                    en: "in Japan?",
+                    words: ["How", "long", "are", "they", "going", "to", "stay"],
+                    answer: "How long are they going to stay"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 12 - Section 2B-3",
+                    jp: "あの棚の上のラケットはいくらですか。",
+                    en: "?",
+                    words: ["How", "much", "is", "the", "racket", "on", "that", "shelf"],
+                    answer: "How much is the racket on that shelf"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 12 - Section 2B-4",
+                    jp: "部員全員はあとどのくらいでここを出発しますか。",
+                    en: "here?",
+                    words: ["How", "soon", "will", "all", "the", "members", "leave"],
+                    answer: "How soon will all the members leave"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 12 - Section 2B-5",
+                    jp: "動物園から水族館まではどのくらいの距離ですか。",
+                    en: "to the aquarium?",
+                    words: ["How", "far", "is", "it", "from", "the", "zoo"],
+                    answer: "How far is it from the zoo"
+                },
+                {
+                    type: "sort",
+                    pattern: "Unit 12 - Section 2B-6",
+                    jp: "そのホールには座席がいくつありますか。",
+                    en: "?",
+                    words: ["How", "many", "seats", "are", "there", "in", "the", "hall"],
+                    answer: "How many seats are there in the hall"
+                }
+            ]
+        };
+
+        // Time Attack Specific fast-paced questions
+        const TimeAttackPool = [
+            { questionEn: "______ did you buy at the store? (Answer: cheese)", questionJp: "あなたは何を買いましたか？", hint: "Hint: I bought some cheese.", answer: "what" },
+            { questionEn: "______ did they go? (Answer: Tokyo)", questionJp: "彼らはどこへ行きましたか？", hint: "Hint: To Tokyo.", answer: "where" },
+            { questionEn: "______ do you prefer, tea or coffee?", questionJp: "どちらが好きですか？", hint: "Hint: Coffee.", answer: "which" },
+            { questionEn: "______ did you come to school? (Answer: by bike)", questionJp: "どうやって来ましたか？", hint: "Hint: By bicycle.", answer: "how" },
+            { questionEn: "______ is that tall boy? (Answer: Ken)", questionJp: "あの男の子はだれですか？", hint: "Hint: That is Ken.", answer: "who" },
+            { questionEn: "______ is your birthday?", questionJp: "誕生日はいつですか？", hint: "Hint: October 5th.", answer: "when" },
+            { questionEn: "______ is the station? (Answer: over there)", questionJp: "駅はどこですか？", hint: "Hint: Over there.", answer: "where" },
+            { questionEn: "______ are you crying? (Answer: sad movie)", questionJp: "なぜ泣いているのですか？", hint: "Hint: Because I'm sad.", answer: "why" },
+            { questionEn: "______ color do you like best?", questionJp: "何色が好きですか？", hint: "Hint: Red.", answer: "what" },
+            { questionEn: "______ dog is this? (Answer: Judy's)", questionJp: "これは誰の犬ですか？", hint: "Hint: Judy's dog.", answer: "whose" },
+            { questionEn: "______ is your grandfather? (Answer: 75)", questionJp: "おじいさんは何歳ですか？", hint: "Hint: 75 years old.", answer: "how" },
+            { questionEn: "______ did you arrive? (Answer: 2 hours ago)", questionJp: "いつ到着しましたか？", hint: "Hint: 2 hours ago.", answer: "when" }
+        ];
+
+        // Global State variables
+        let appState = {
+            lang: 'ja', // Default explanations in Japanese
+            score: 0,
+            currentScreen: 'home',
+            studyUnit: 'u11',
+            studyShowTranslation: false,
+            // Quiz progress
+            quizUnit: 'u11',
+            quizIndex: 0,
+            quizCorrectCount: 0,
+            quizList: [],
+            // Scrambled / sorting interactive buffers
+            sortingSelection: [],
+            // Time Attack States
+            taTimeRemaining: 60,
+            taTimerId: null,
+            taScore: 0,
+            taCombo: 0,
+            taCurrentQuestion: null,
+            // Video active
+            activeVideoId: 't4mujQKmVvw'
+        };
+
+        // Audio synthesis engine utilizing Web Audio API
+        const AudioEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playCorrect() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(now + 0.5);
+            },
+            playIncorrect() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.setValueAtTime(140, now + 0.15);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(now + 0.4);
+            },
+            playTick() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, now);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(now + 0.05);
+            }
+        };
+
+        function changeScreen(screenId) {
+            appState.currentScreen = screenId;
+            
+            // Hide all screens
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-videos').classList.add('hidden');
+            document.getElementById('screen-study').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-timeattack').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+
+            // Show selected screen
+            document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+
+            // Handle Tab highlight states
+            const tabHome = document.getElementById('tab-home');
+            const tabVideos = document.getElementById('tab-videos');
+
+            tabHome.className = "py-2.5 px-4 font-bold text-sm rounded-t-xl transition-all duration-300 " + 
+                (screenId === 'home' ? 'text-orange-500 border-b-2 border-orange-500' : 'text-gray-500 hover:text-orange-500');
+            tabVideos.className = "py-2.5 px-4 font-bold text-sm rounded-t-xl transition-all duration-300 flex items-center space-x-1.5 " + 
+                (screenId === 'videos' ? 'text-orange-500 border-b-2 border-orange-500' : 'text-gray-500 hover:text-orange-500');
+
+            // Stop timer if leaving Time Attack
+            if (screenId !== 'timeattack' && appState.taTimerId) {
+                clearInterval(appState.taTimerId);
+                appState.taTimerId = null;
+            }
+
+            // If leaving videos screen, stop video player by resetting iframe source
+            if (screenId !== 'videos') {
+                document.getElementById('video-player-iframe').src = '';
+            } else {
+                renderVideoLibrary();
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateMascotTips();
+        }
+
+        function setLanguage(lang) {
+            appState.lang = lang;
+            const btnJa = document.getElementById('lang-ja');
+            const btnEn = document.getElementById('lang-en');
+
+            if (lang === 'ja') {
+                btnJa.className = "px-3 py-1 rounded-full text-xs font-bold transition-all duration-300 bg-white text-orange-600 shadow-sm";
+                btnEn.className = "px-3 py-1 rounded-full text-xs font-bold transition-all duration-300 text-white hover:text-orange-200";
+            } else {
+                btnJa.className = "px-3 py-1 rounded-full text-xs font-bold transition-all duration-300 text-white hover:text-orange-200";
+                btnEn.className = "px-3 py-1 rounded-full text-xs font-bold transition-all duration-300 bg-white text-orange-600 shadow-sm";
+            }
+
+            // Refresh contents to match lang
+            updateMascotTips();
+            if (appState.currentScreen === 'study') {
+                renderStudyContent();
+            } else if (appState.currentScreen === 'videos') {
+                renderVideoLibrary();
+            }
+        }
+
+        // Mascot Helper notifications based on current screen & context
+        function updateMascotTips() {
+            const jaText = document.getElementById('mascot-text-ja');
+            const enText = document.getElementById('mascot-text-en');
+
+            if (appState.currentScreen === 'home') {
+                jaText.innerText = "ハロー！まずは「動画ライブラリ」や「学び直す」で文法を勉強して、自信がついたら「クイズ」や「タイムアタック」に挑戦してね！✨";
+                enText.innerText = "Hello! Try checking the Video Library or reviews first, then jump to Quizzes and Time Attack! ✨";
+            } else if (appState.currentScreen === 'videos') {
+                jaText.innerText = "5W1Hや how、whose の動画授業を自由に見てみてね！日本語だからとても分かりやすいよ！📺";
+                enText.innerText = "Watch free video guides about wh-words! Easy explanations and high-quality visuals! 📺";
+            } else if (appState.currentScreen === 'study') {
+                jaText.innerText = "カードをクリックすると、それぞれの疑問詞の詳しい使い方が見られるよ！音声も聞いてみてね！🔊";
+                enText.innerText = "Click on the cards to see detailed hints and learn how to use each word correctly!";
+            } else if (appState.currentScreen === 'quiz') {
+                jaText.innerText = "並び替えや、カッコに入る言葉を慎重に選ぼう！間違えても大丈夫、復習になるよ。💪";
+                enText.innerText = "Pay close attention to word order! Take your time, mistakes are our best teachers!";
+            } else if (appState.currentScreen === 'timeattack') {
+                jaText.innerText = "時間制限は60秒！早く正解するとタイムボーナスがあるよ！連勝を目指せ！🔥";
+                enText.innerText = "60 seconds limit! Fast correct choices earn bonus time. Keep up your correct streak!";
+            } else if (appState.currentScreen === 'result') {
+                jaText.innerText = "素晴らしい取り組みだったよ！何回でもチャレンジして完璧を目指そう！🏆";
+                enText.innerText = "Amazing effort! Keep practicing to get a perfect score next time!";
+            }
+        }
+
+        // ------------------------------------
+        // VIDEO LIBRARY CONTROLLERS
+        // ------------------------------------
+        function renderVideoLibrary() {
+            const playlistContainer = document.getElementById('video-playlist-container');
+            playlistContainer.innerHTML = '';
+
+            VideoDatabase.forEach(video => {
+                const isActive = appState.activeVideoId === video.id;
+                const button = document.createElement('button');
+                button.className = `w-full text-left p-3.5 rounded-2xl border-2 transition-all flex items-start space-x-3 shadow-sm ${
+                    isActive ? 'bg-orange-50 border-orange-400' : 'bg-white border-slate-100 hover:border-orange-200'
+                }`;
+                button.onclick = () => selectVideo(video.id);
+
+                button.innerHTML = `
+                    <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-orange-100 text-orange-500 flex items-center justify-center font-bold">
+                        🎬
+                    </div>
+                    <div>
+                        <span class="text-[10px] bg-indigo-100 text-indigo-700 font-extrabold px-2 py-0.5 rounded">
+                            ${video.tag}
+                        </span>
+                        <h4 class="text-xs font-black text-gray-800 mt-1">${video.title}</h4>
+                        <p class="text-[10px] text-gray-400 mt-0.5 truncate max-w-[200px]">${video.descJa}</p>
+                    </div>
+                `;
+                playlistContainer.appendChild(button);
+            });
+
+            // Set details of active video
+            const activeVideo = VideoDatabase.find(v => v.id === appState.activeVideoId) || VideoDatabase[0];
+            document.getElementById('active-video-title').innerText = activeVideo.title;
+            document.getElementById('active-video-desc').innerText = appState.lang === 'ja' ? activeVideo.descJa : activeVideo.descEn;
+
+            // Maintain player state to avoid continuous redundant reload
+            const playerIframe = document.getElementById('video-player-iframe');
+            const targetSrc = `https://www.youtube.com/embed/${activeVideo.id}?rel=0`;
+            if (playerIframe.src !== targetSrc) {
+                playerIframe.src = targetSrc;
+            }
+        }
+
+        function selectVideo(videoId) {
+            appState.activeVideoId = videoId;
+            renderVideoLibrary();
+        }
+
+        // ------------------------------------
+        // STUDY MODE CONTROLLERS
+        // ------------------------------------
+        function startStudy(unit) {
+            appState.studyUnit = unit;
+            appState.studyShowTranslation = false;
+            renderStudyContent();
+            changeScreen('study');
+
+            // Wire study to quiz button
+            const studyToQuizBtn = document.getElementById('study-to-quiz-btn');
+            studyToQuizBtn.onclick = () => startQuiz(unit);
+        }
+
+        function toggleStudyTranslation() {
+            appState.studyShowTranslation = !appState.studyShowTranslation;
+            renderStudyContent();
+        }
+
+        function renderStudyContent() {
+            const unit = appState.studyUnit;
+            const data = GrammarExplanations[unit];
+
+            // Render Titles
+            document.getElementById('study-unit-title').innerText = appState.lang === 'ja' ? data.titleJa : data.titleEn;
+
+            // Render Cards reference
+            const container = document.getElementById('interrogative-cards-container');
+            container.innerHTML = '';
+
+            // Pick keys based on unit
+            const keys = unit === 'u11' ? ['what', 'who', 'which', 'why', 'how', 'when', 'where'] : ['what', 'which', 'whose', 'how'];
+
+            keys.forEach(key => {
+                const info = InterrogativesDb[key];
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-2xl border-2 border-slate-100 hover:border-amber-400 transition-all cursor-pointer shadow-sm text-center space-y-2 flex flex-col items-center justify-center";
+                card.onclick = () => showStudyHintModal(key);
+                card.innerHTML = `
+                    <div class="w-12 h-12 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center">
+                        ${info.icon}
+                    </div>
+                    <span class="text-xs font-extrabold text-gray-400 uppercase">${info.en}</span>
+                    <h4 class="text-base font-black text-gray-800">${info.ja}</h4>
+                    <span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded-full text-slate-500">くわしく →</span>
+                `;
+                container.appendChild(card);
+            });
+
+            // Render Explanations
+            const explanationBlock = document.getElementById('study-explanation-text');
+            explanationBlock.innerHTML = appState.studyShowTranslation ? data.textEn : data.textJa;
+
+            // Render Bilingual Sentences
+            const sentencesBlock = document.getElementById('study-sentences-container');
+            sentencesBlock.innerHTML = '';
+            data.sentences.forEach((sentence, index) => {
+                const item = document.createElement('div');
+                item.className = "bg-slate-50 hover:bg-slate-100 p-4 rounded-2xl flex items-center justify-between gap-4 border transition-colors";
+                item.innerHTML = `
+                    <div class="flex-grow text-left">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-[10px] bg-indigo-100 text-indigo-700 font-bold px-2 py-0.5 rounded-md">Example ${index + 1}</span>
+                        </div>
+                        <p class="text-base font-bold text-gray-800 mt-1">${sentence.en}</p>
+                        <p class="text-xs text-gray-500 mt-0.5 font-medium">（${sentence.ja}）</p>
+                    </div>
+                    <button onclick="speakSentence('${sentence.en.replace(/'/g, "\\'")}')" class="bubble-btn w-10 h-10 bg-indigo-500 hover:bg-indigo-600 text-white rounded-full flex items-center justify-center shadow-md">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5L6.8 11H5a1 1 0 000 2h1.8l2.333 3.5A1 1 0 0011 16V8a1 1 0 00-1-1z"/></svg>
+                    </button>
+                `;
+                sentencesBlock.appendChild(item);
+            });
+        }
+
+        // Pop up specific hint for interrogative cards
+        function showStudyHintModal(key) {
+            const info = InterrogativesDb[key];
+            const title = info.en.toUpperCase();
+            const text = appState.lang === 'ja' ? info.hintJa : info.hintEn;
+
+            // Custom modal simulation with active DOM injection
+            const modal = document.createElement('div');
+            modal.className = "fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4";
+            modal.id = "study-card-modal";
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center space-y-4 border-4 border-amber-300 shadow-2xl transform scale-95 transition-transform">
+                    <div class="w-16 h-16 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto shadow">
+                        ${info.icon}
+                    </div>
+                    <div>
+                        <span class="text-xs text-amber-500 font-extrabold uppercase">Interrogative</span>
+                        <h3 class="text-2xl font-black text-gray-800">${title} (${info.ja})</h3>
+                    </div>
+                    <p class="text-sm text-gray-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        ${text}
+                    </p>
+                    <div class="flex space-x-2">
+                        <button onclick="speakSentence('${info.en}')" class="bubble-btn flex-grow bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-sm flex items-center justify-center space-x-1 shadow-md">
+                            <span>🔊 発音をきく</span>
+                        </button>
+                        <button onclick="document.getElementById('study-card-modal').remove()" class="bubble-btn flex-grow bg-slate-200 hover:bg-slate-300 text-gray-800 font-bold py-2.5 rounded-xl text-sm">
+                            閉じる (Close)
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Speech synthesis pronunciation helper
+        function speakSentence(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel current voice to avoid queue stacking
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85; // slightly slower for low ESL learners
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // ------------------------------------
+        // QUIZ / CHALLENGE MODE CONTROLLERS
+        // ------------------------------------
+        function startQuiz(unit) {
+            appState.quizUnit = unit;
+            appState.quizIndex = 0;
+            appState.quizCorrectCount = 0;
+            
+            // Shallow copy and shuffle questions slightly to offer dynamic feel
+            const pool = QuizQuestions[unit];
+            appState.quizList = [...pool].sort(() => 0.5 - Math.random());
+
+            document.getElementById('quiz-unit-title').innerText = unit === 'u11' ? "Unit 11 Challenge Quiz" : "Unit 12 Challenge Quiz";
+            
+            renderQuizQuestion();
+            changeScreen('quiz');
+        }
+
+        function renderQuizQuestion() {
+            const currentQuestion = appState.quizList[appState.quizIndex];
+            const total = appState.quizList.length;
+
+            // Reset layouts
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-options-box').classList.add('hidden');
+            document.getElementById('quiz-sorting-box').classList.add('hidden');
+
+            // Set HUD
+            document.getElementById('quiz-progress-text').innerText = `第 ${appState.quizIndex + 1} / ${total} 問`;
+            const accuracy = appState.quizIndex === 0 ? 0 : Math.round((appState.quizCorrectCount / appState.quizIndex) * 100);
+            document.getElementById('quiz-stats').innerText = `${appState.quizCorrectCount}/${appState.quizIndex} (${accuracy}%)`;
+            
+            const progressPercent = ((appState.quizIndex + 1) / total) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            // Text
+            document.getElementById('quiz-question-jp').innerText = currentQuestion.jp;
+            document.getElementById('quiz-pattern').innerText = currentQuestion.type === 'sort' ? "並び替え問題" : "穴埋め問題";
+
+            if (currentQuestion.type === 'fill-blank') {
+                // Fill blank layout
+                document.getElementById('quiz-options-box').classList.remove('hidden');
+                document.getElementById('quiz-question-en').innerHTML = currentQuestion.en;
+
+                const choicesContainer = document.getElementById('quiz-choices-container');
+                choicesContainer.innerHTML = '';
+
+                // Render choices
+                currentQuestion.choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = "bubble-btn bg-white hover:bg-indigo-50 text-indigo-800 font-extrabold border-2 border-indigo-100 hover:border-indigo-400 p-4 rounded-2xl text-center shadow-sm text-sm";
+                    btn.innerText = choice;
+                    btn.onclick = () => checkFillBlankAnswer(choice, btn);
+                    choicesContainer.appendChild(btn);
+                });
+            } else if (currentQuestion.type === 'sort') {
+                // Sorting words layout
+                document.getElementById('quiz-sorting-box').classList.remove('hidden');
+                
+                let suffixText = currentQuestion.en ? ` ${currentQuestion.en}` : '';
+                document.getElementById('quiz-question-en').innerHTML = `
+                    <span class="text-orange-500 font-bold border-b-2 border-dashed border-orange-300">
+                        [ 並び替えた英語がここに入るよ ]
+                    </span>${suffixText}
+                `;
+
+                appState.sortingSelection = [];
+                renderSortingPools(currentQuestion);
+            }
+        }
+
+        function renderSortingPools(question) {
+            const poolContainer = document.getElementById('quiz-sorting-pool');
+            const slotContainer = document.getElementById('quiz-sorting-slots');
+
+            poolContainer.innerHTML = '';
+            slotContainer.innerHTML = '';
+
+            // Shuffle pool words
+            const shuffledWords = [...question.words].sort(() => 0.5 - Math.random());
+
+            shuffledWords.forEach((word, index) => {
+                const wordBtn = document.createElement('button');
+                wordBtn.className = "bubble-btn bg-white border-2 border-slate-200 text-slate-800 font-extrabold py-2 px-4 rounded-xl text-xs shadow-sm hover:border-indigo-400";
+                wordBtn.innerText = word;
+                wordBtn.id = `sort-word-${index}`;
+                wordBtn.onclick = () => {
+                    // Tap to move to slot
+                    appState.sortingSelection.push(word);
+                    wordBtn.classList.add('opacity-40');
+                    wordBtn.disabled = true;
+                    updateSortingSlots(question);
+                };
+                poolContainer.appendChild(wordBtn);
+            });
+        }
+
+        function updateSortingSlots(question) {
+            const slotContainer = document.getElementById('quiz-sorting-slots');
+            slotContainer.innerHTML = '';
+
+            if (appState.sortingSelection.length === 0) {
+                slotContainer.innerHTML = `<span class="text-xs text-gray-400">単語を下のプールからタップしてね！</span>`;
+                return;
+            }
+
+            appState.sortingSelection.forEach((word, idx) => {
+                const activeBtn = document.createElement('button');
+                activeBtn.className = "bg-indigo-500 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs shadow-md";
+                activeBtn.innerText = word;
+                activeBtn.onclick = () => {
+                    // Return word back to pool
+                    appState.sortingSelection.splice(idx, 1);
+                    // Re-render pool by recovering opacity
+                    const poolContainer = document.getElementById('quiz-sorting-pool');
+                    const poolBtns = poolContainer.querySelectorAll('button');
+                    poolBtns.forEach(btn => {
+                        if (btn.innerText === word && btn.disabled) {
+                            btn.classList.remove('opacity-40');
+                            btn.disabled = false;
+                        }
+                    });
+                    updateSortingSlots(question);
+                };
+                slotContainer.appendChild(activeBtn);
+            });
+
+            // Update live preview in english box
+            const previewText = appState.sortingSelection.join(' ');
+            const suffixText = question.en ? ` ${question.en}` : '';
+            document.getElementById('quiz-question-en').innerHTML = `
+                <span class="text-indigo-600 font-black border-b-2 border-indigo-400">
+                    ${previewText}
+                </span>${suffixText}
+            `;
+        }
+
+        function checkFillBlankAnswer(selected, element) {
+            const currentQuestion = appState.quizList[appState.quizIndex];
+            const isCorrect = (selected.toLowerCase().trim() === currentQuestion.answer.toLowerCase().trim());
+            
+            // Freeze choices
+            const choices = document.getElementById('quiz-choices-container').querySelectorAll('button');
+            choices.forEach(btn => btn.disabled = true);
+
+            showQuizFeedback(isCorrect, currentQuestion.answer);
+
+            if (isCorrect) {
+                element.className = "bubble-btn bg-emerald-500 text-white font-extrabold border-2 border-emerald-500 p-4 rounded-2xl text-center shadow-md text-sm";
+                AudioEngine.playCorrect();
+                appState.quizCorrectCount++;
+                appState.score += 10;
+                document.getElementById('header-score').innerText = appState.score;
+            } else {
+                element.className = "bubble-btn bg-rose-500 text-white font-extrabold border-2 border-rose-500 p-4 rounded-2xl text-center shadow-md text-sm";
+                AudioEngine.playIncorrect();
+            }
+        }
+
+        function submitSortingAnswer() {
+            const currentQuestion = appState.quizList[appState.quizIndex];
+            const joinedAnswer = appState.sortingSelection.join(' ');
+            const isCorrect = (joinedAnswer.toLowerCase().trim() === currentQuestion.answer.toLowerCase().trim());
+
+            showQuizFeedback(isCorrect, currentQuestion.answer);
+
+            if (isCorrect) {
+                AudioEngine.playCorrect();
+                appState.quizCorrectCount++;
+                appState.score += 15;
+                document.getElementById('header-score').innerText = appState.score;
+            } else {
+                AudioEngine.playIncorrect();
+            }
+        }
+
+        function showQuizFeedback(isCorrect, correctAnswer) {
+            const feedbackBlock = document.getElementById('quiz-feedback');
+            const icon = document.getElementById('quiz-feedback-icon');
+            const title = document.getElementById('quiz-feedback-title');
+            const msg = document.getElementById('quiz-feedback-msg');
+
+            feedbackBlock.classList.remove('hidden');
+
+            if (isCorrect) {
+                icon.innerText = "🎉";
+                title.innerText = "正解！ Great job!";
+                msg.innerText = "完璧な解答です！次の問題も挑戦しよう！";
+                feedbackBlock.className = "bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex items-center space-x-4";
+            } else {
+                icon.innerText = "😢";
+                title.innerText = "おしい！ Keep going!";
+                msg.innerHTML = `正しい答えは <strong class="text-indigo-600 underline font-sans text-sm">${correctAnswer}</strong> でした！メモしておこう！`;
+                feedbackBlock.className = "bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 flex items-center space-x-4";
+            }
+
+            // Speak answer automatically to help reinforcement
+            speakSentence(correctAnswer);
+        }
+
+        function nextQuizQuestion() {
+            appState.quizIndex++;
+            if (appState.quizIndex < appState.quizList.length) {
+                renderQuizQuestion();
+            } else {
+                // End of quiz, show result
+                showResults('quiz');
+            }
+        }
+
+        function showResults(mode) {
+            changeScreen('result');
+
+            const headline = document.getElementById('result-headline');
+            const message = document.getElementById('result-message');
+            const scoreLabel = document.getElementById('result-score');
+            const accuracyLabel = document.getElementById('result-accuracy');
+            const taBlock = document.getElementById('result-ta-block');
+            const emoji = document.getElementById('result-emoji');
+            const retryBtn = document.getElementById('result-retry-btn');
+
+            if (mode === 'quiz') {
+                taBlock.classList.add('hidden');
+                const total = appState.quizList.length;
+                const correct = appState.quizCorrectCount;
+                const pct = Math.round((correct / total) * 100);
+
+                scoreLabel.innerText = `${correct} / ${total} 問`;
+                accuracyLabel.innerText = `${pct}%`;
+
+                if (pct === 100) {
+                    emoji.innerText = "👑";
+                    headline.innerText = "パーフェクト！ Perfect!";
+                    message.innerText = "君は本物の「疑問詞マスター」だ！素晴らしい！";
+                } else if (pct >= 80) {
+                    emoji.innerText = "🏆";
+                    headline.innerText = "エクセレント！ Excellent!";
+                    message.innerText = "文法がすごく良く身についているよ。素晴らしい成績です！";
+                } else if (pct >= 50) {
+                    emoji.innerText = "⭐";
+                    headline.innerText = "グッジョブ！ Good Job!";
+                    message.innerText = "あと少しでマスターレベル！間違えたところを学び直してみよう。";
+                } else {
+                    emoji.innerText = "🌱";
+                    headline.innerText = "がんばったね！ Try Again!";
+                    message.innerText = "まずは「動画ライブラリ」や「学び直す」で基本をおさらいしてみると良いよ！";
+                }
+
+                retryBtn.onclick = () => startQuiz(appState.quizUnit);
+            } else if (mode === 'timeattack') {
+                taBlock.classList.remove('hidden');
+                document.getElementById('result-ta-score').innerText = `${appState.taScore} pts`;
+
+                scoreLabel.innerText = "-";
+                accuracyLabel.innerText = "-";
+
+                emoji.innerText = "⚡";
+                headline.innerText = "タイムアタック終了！ Game Over!";
+                message.innerText = `君のハイスコアは ${appState.taScore} 点でした！反射神経の限界にまた挑もう！`;
+
+                retryBtn.onclick = () => startTimeAttack();
+            }
+        }
+
+        // ------------------------------------
+        // TIME ATTACK MODE CONTROLLERS
+        // ------------------------------------
+        function startTimeAttack() {
+            appState.taTimeRemaining = 60;
+            appState.taScore = 0;
+            appState.taCombo = 0;
+            
+            document.getElementById('timeattack-timer').innerText = "60s";
+            document.getElementById('timeattack-score').innerText = "0 pts";
+            document.getElementById('timeattack-combo').innerText = "COMBO x0";
+
+            changeScreen('timeattack');
+            nextTimeAttackQuestion();
+
+            // Start clock interval
+            if (appState.taTimerId) clearInterval(appState.taTimerId);
+            appState.taTimerId = setInterval(() => {
+                appState.taTimeRemaining--;
+                document.getElementById('timeattack-timer').innerText = `${appState.taTimeRemaining}s`;
+
+                // Warning sound effects for last 5 seconds
+                if (appState.taTimeRemaining <= 5 && appState.taTimeRemaining > 0) {
+                    AudioEngine.playTick();
+                }
+
+                if (appState.taTimeRemaining <= 0) {
+                    clearInterval(appState.taTimerId);
+                    appState.taTimerId = null;
+                    showResults('timeattack');
+                }
+            }, 1000);
+        }
+
+        function nextTimeAttackQuestion() {
+            // Pick random question from pool
+            const q = TimeAttackPool[Math.floor(Math.random() * TimeAttackPool.length)];
+            appState.taCurrentQuestion = q;
+
+            document.getElementById('ta-question-jp').innerText = `（${q.questionJp}）`;
+            document.getElementById('ta-question-en').innerHTML = q.questionEn;
+            document.getElementById('ta-answer-hint').innerText = q.hint;
+
+            // Generate options ensuring correct option is included
+            const optionSet = new Set();
+            optionSet.add(q.answer);
+            while (optionSet.size < 4) {
+                const randomWord = ['what', 'who', 'which', 'why', 'how', 'when', 'where', 'whose'][Math.floor(Math.random() * 8)];
+                optionSet.add(randomWord);
+            }
+
+            const choices = Array.from(optionSet).sort(() => 0.5 - Math.random());
+            
+            // Binding buttons dynamically so click evaluations strictly map to button labels
+            choices.forEach((choice, index) => {
+                const element = document.getElementById(`ta-choice-${index}`);
+                element.innerText = choice.toUpperCase();
+                element.className = getChoiceButtonClass(choice);
+                // Dynamically re-bind the onclick handler to ensure correctness
+                element.onclick = () => answerTimeAttack(choice);
+            });
+        }
+
+        function getChoiceButtonClass(word) {
+            const colors = {
+                what: "bubble-btn bg-amber-400 hover:bg-amber-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-amber-600 active:border-b-0",
+                who: "bubble-btn bg-teal-400 hover:bg-teal-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-teal-600 active:border-b-0",
+                which: "bubble-btn bg-indigo-400 hover:bg-indigo-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-indigo-600 active:border-b-0",
+                why: "bubble-btn bg-rose-400 hover:bg-rose-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-rose-600 active:border-b-0",
+                how: "bubble-btn bg-purple-400 hover:bg-purple-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-purple-600 active:border-b-0",
+                when: "bubble-btn bg-pink-400 hover:bg-pink-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-pink-600 active:border-b-0",
+                where: "bubble-btn bg-emerald-400 hover:bg-emerald-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-emerald-600 active:border-b-0",
+                whose: "bubble-btn bg-cyan-400 hover:bg-cyan-500 text-white font-black text-lg py-5 px-4 rounded-2xl shadow-md border-b-4 border-cyan-600 active:border-b-0"
+            };
+            return colors[word] || colors.what;
+        }
+
+        function answerTimeAttack(choice) {
+            const isCorrect = (choice === appState.taCurrentQuestion.answer);
+
+            if (isCorrect) {
+                AudioEngine.playCorrect();
+                appState.taCombo++;
+                
+                // Add points: Base 10 + combo bonus
+                const comboBonus = Math.floor(appState.taCombo / 3) * 5;
+                const earned = 10 + comboBonus;
+                appState.taScore += earned;
+
+                // Time bonus: 2 seconds added
+                appState.taTimeRemaining += 2;
+                if (appState.taTimeRemaining > 99) appState.taTimeRemaining = 99; // Cap timer visually
+
+                document.getElementById('timeattack-score').innerText = `${appState.taScore} pts`;
+                document.getElementById('timeattack-combo').innerText = `COMBO x${appState.taCombo}`;
+
+                // Pulse effect
+                document.getElementById('timeattack-score').classList.add('scale-110', 'text-yellow-500');
+                setTimeout(() => {
+                    document.getElementById('timeattack-score').classList.remove('scale-110', 'text-yellow-500');
+                }, 200);
+
+            } else {
+                AudioEngine.playIncorrect();
+                appState.taCombo = 0;
+                document.getElementById('timeattack-combo').innerText = "COMBO x0";
+                
+                // Lose time penalty
+                appState.taTimeRemaining = Math.max(0, appState.taTimeRemaining - 5);
+            }
+
+            nextTimeAttackQuestion();
+        }
+
+        function exitTimeAttack() {
+            if (confirm("タイムアタックを途中で終了しますか？ (Do you want to exit Time Attack?)")) {
+                changeScreen('home');
+            }
+        }
+
+        // Boot-up trigger
+        window.onload = function() {
+            // Initialize audio on first user touch to bypass safety restrictions
+            document.body.addEventListener('touchstart', () => AudioEngine.init(), { once: true });
+            document.body.addEventListener('click', () => AudioEngine.init(), { once: true });
+
+            // Ready, open home screen
+            changeScreen('home');
+        };
+    </script>
+</body>
+</html>
